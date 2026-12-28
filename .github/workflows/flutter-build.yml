@@ -31,6 +31,9 @@ on:
 # whenever you add changes to Android CI build action ('build-rustdesk-android')
 # in this file!
 
+permissions:
+  contents: write
+
 env:
   RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
   RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
