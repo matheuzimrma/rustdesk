@@ -390,6 +390,20 @@ jobs:
         shell: bash
         run: echo "SODIUM_LIB_DIR=$VCPKG_ROOT/installed/${{ matrix.job.vcpkg-triplet }}/lib" >> "$GITHUB_ENV"
 
+      - name: Use custom rendezvous server and key
+        if: ${{ env.RENDEZVOUS_SERVER != '' && env.RS_PUB_KEY != '' }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, re
+          p = 'libs/hbb_common/src/config.rs'
+          s = open(p, encoding='utf-8').read()
+          s, n1 = re.subn(r'pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[".*?"\];', 'pub const RENDEZVOUS_SERVERS: &[&str] = &["' + os.environ['RENDEZVOUS_SERVER'] + '"];', s, count=1)
+          s, n2 = re.subn(r'pub const RS_PUB_KEY: &str = ".*?";', 'pub const RS_PUB_KEY: &str = "' + os.environ['RS_PUB_KEY'] + '";', s, count=1)
+          assert n1 == 1 and n2 == 1, 'constants not found in config.rs'
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+
       - name: Build rustdesk
         run: |
           # Windows: build RustDesk
@@ -1753,6 +1767,20 @@ jobs:
         with:
           toolchain: ${{ env.RUST_VERSION }}
           components: "rustfmt"
+
+      - name: Use custom rendezvous server and key
+        if: ${{ env.RENDEZVOUS_SERVER != '' && env.RS_PUB_KEY != '' }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, re
+          p = 'libs/hbb_common/src/config.rs'
+          s = open(p, encoding='utf-8').read()
+          s, n1 = re.subn(r'pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[".*?"\];', 'pub const RENDEZVOUS_SERVERS: &[&str] = &["' + os.environ['RENDEZVOUS_SERVER'] + '"];', s, count=1)
+          s, n2 = re.subn(r'pub const RS_PUB_KEY: &str = ".*?";', 'pub const RS_PUB_KEY: &str = "' + os.environ['RS_PUB_KEY'] + '";', s, count=1)
+          assert n1 == 1 and n2 == 1, 'constants not found in config.rs'
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
 
       - name: Build rustdesk lib
         env:
